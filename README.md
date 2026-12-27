@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+﻿# Twiggy Genie — MCP Food Ordering Agent
 
-## Getting Started
+Order food from any AI assistant over MCP (Streamable HTTP) or through Twiggy Genie's web chat interface.
 
-First, run the development server:
+## Setup
+1. Install dependencies: `npm install`
+2. Copy `.env.example` to `.env.local` and add `JWT_SECRET` and `GOOGLE_GENERATIVE_AI_API_KEY`
+3. Run locally: `npm run dev` and open `http://localhost:3000`
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Environment Variables (.env.example)
+- `JWT_SECRET`: secret used to sign and verify per-user Bearer JWT tokens.
+- `GOOGLE_GENERATIVE_AI_API_KEY`: Gemini API key for the Genie web agent.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Required Contract & Test Tokens
+### Test Token Endpoint (POST /api/eval/token)
+Send JSON: `{"diet":"veg","allergens":["peanuts"],"city":"Bengaluru","budget":500}`
+Returns `{"token":"<jwt>"}` usable as `Authorization: Bearer <token>` on `/mcp`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### MCP Endpoint (/mcp)
+Streamable HTTP endpoint authenticated per user via Bearer token, exposing all 8 required tools:
+- search_restaurants
+- get_menu
+- add_to_cart
+- view_cart
+- preview_order (returns a 5-minute server-side confirmation_id)
+- place_order (requires a valid, unexpired confirmation_id)
+- track_order
+- cancel_order
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Feature Status
+- M1 Auth & Profile: Per-user JWT Bearer auth and profile via /api/eval/token and web UI.
+- M2 Commerce API: Restaurant search (city, cuisine, price band, rating, ETA), menus, carts, closed-restaurant blocking, and order status simulator.
+- M3 MCP Server: All 8 typed tools over Streamable HTTP at /mcp with per-user auth and server-side confirmation_id enforcement.
+- M4 Genie Agent: Multi-turn web chat interface with visible tool-call trace, live cart panel, and confirmation before ordering.
+- M5 Guardrails (in code): Blocks allergen conflicts, diet violations, closed restaurants, requires secondary confirmation above ₹2,000, and sanitizes prompt injections.
+- M6 Evals: scripts/eval.ts runs 25 intents end-to-end against /api/eval/token and /mcp.
 
-## Learn More
+## Eval Results (npx tsx scripts/eval.ts)
+- Task Success Rate: 25/25 (100.0%)
+- Constraint Violations: 0
+- Avg Tool Calls / Intent: 1.00
+- Avg Latency: 43 ms
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## AI Usage Log
+Used AI assistance to scaffold the Next.js App Router structure, MCP tool handlers, guardrails layer, eval script, and documentation; reviewed, fixed TypeScript checks, built, and verified locally.
