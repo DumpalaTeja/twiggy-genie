@@ -1,5 +1,4 @@
-
-
+﻿'use client';
 import React, { useState } from 'react';
 
 type CartItem = {
@@ -137,11 +136,11 @@ export default function Home() {
           <div>
             <h1 className="text-2xl font-bold text-amber-400">Twiggy Genie</h1>
             <p className="text-sm text-slate-400">
-              MCP Food Ordering Agent · Endpoint: <code className="text-amber-300">/mcp</code> · Token: <code className="text-amber-300">POST /api/eval/token</code>
+              MCP Food Ordering Agent Â· Endpoint: <code className="text-amber-300">/mcp</code> Â· Token: <code className="text-amber-300">POST /api/eval/token</code>
             </p>
           </div>
           <span className="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            8 MCP Tools · Guardrails Active
+            8 MCP Tools Â· Guardrails Active
           </span>
         </header>
 
